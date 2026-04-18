@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' file: data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yingluo Studio Splash</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: linear-gradient(180deg, #eef8ff 0%, #dff1ff 100%);
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+
+      .splash-shell {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at top left, rgba(103, 185, 242, 0.18), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(137, 205, 247, 0.18), transparent 32%),
+          linear-gradient(180deg, #f4fbff 0%, #e4f4ff 100%);
+      }
+
+      .media-shell {
+        display: grid;
+        place-items: center;
+        width: min(82vw, 920px);
+        min-height: 240px;
+        border-radius: 28px;
+        padding: 18px;
+        background: rgba(255, 255, 255, 0.28);
+        box-shadow: 0 24px 80px rgba(77, 122, 171, 0.16);
+        backdrop-filter: blur(12px);
+      }
+
+      video {
+        width: 100%;
+        max-height: 82vh;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.48);
+        object-fit: contain;
+      }
+
+      .fallback-text {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(48, 81, 126, 0.7);
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="splash-shell">
+      <div class="media-shell">
+        <video id="intro" playsinline preload="auto"></video>
+      </div>
+    </div>
+    <div class="fallback-text">Starting Yingluo Studio...</div>
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      const params = new URLSearchParams(window.location.search);
+      const videoUrl = params.get("video");
+      const video = document.getElementById("intro");
+      let finished = false;
+
+      function done() {
+        if (finished) return;
+        finished = true;
+        ipcRenderer.send("yingluo:splash-finished");
+      }
+
+      function attemptPlay() {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      }
+
+      const timeout = window.setTimeout(done, 9000);
+
+      video.muted = true;
+      video.defaultMuted = true;
+      video.volume = 0;
+      video.autoplay = true;
+      video.disablePictureInPicture = true;
+      video.controls = false;
+
+      if (videoUrl) {
+        video.src = videoUrl;
+      }
+
+      video.addEventListener("loadeddata", attemptPlay);
+      video.addEventListener("canplay", attemptPlay);
+      video.addEventListener("ended", () => {
+        window.clearTimeout(timeout);
+        done();
+      });
+      video.addEventListener("error", () => {
+        window.clearTimeout(timeout);
+        done();
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        attemptPlay();
+      });
+    </script>
+  </body>
+</html>

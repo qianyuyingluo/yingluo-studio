@@ -1,0 +1,75 @@
+{
+  "name": "yingluo-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "npm run electron:dev",
+    "prestart": "node scripts/ensure-deps.cjs && npm run prepare:assets",
+    "prepare:assets": "node scripts/prepare-splash-video.cjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron": "electron .",
+    "preelectron:dev": "npm run prepare:assets",
+    "electron:dev": "concurrently \"vite\" \"wait-on tcp:5173 && electron .\"",
+    "preelectron:pack": "npm run prepare:assets",
+    "electron:pack": "npm run build && electron-builder"
+  },
+  "build": {
+    "appId": "com.yingluo.studio",
+    "productName": "Yingluo Studio",
+    "directories": {
+      "output": "release"
+    },
+    "extraResources": [
+      {
+        "from": "build/video-splash.mp4",
+        "to": "assets/video-splash.mp4"
+      },
+      {
+        "from": "build/logo.ico",
+        "to": "assets/logo.ico"
+      }
+    ],
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/logo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "installerIcon": "build/logo.ico",
+      "uninstallerIcon": "build/logo.ico",
+      "installerHeaderIcon": "build/logo.ico"
+    }
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "katex": "^0.16.11",
+    "mammoth": "^1.12.0",
+    "pdfjs-dist": "^5.6.205",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^9.1.2",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "vite": "^5.4.10",
+    "wait-on": "^8.0.3"
+  }
+}
